@@ -65,6 +65,7 @@ runs:
       shell: python
       run: |
         import os
+        from email.message import Message
         from xml.etree import ElementTree
         
         import requests
@@ -92,10 +93,11 @@ runs:
             file_name = file_url.split('/')[-1]
             file_name = file_name.split('?')[0]
             if 'Content-Disposition' in response.headers:
-                for dis in response.headers['Content-Disposition'].split(' '):
-                    if not dis.startswith('filename='):
-                        continue
-                    file_name = dis[10:-1]
+                msg = Message()
+                msg['Content-Disposition'] = response.headers['Content-Disposition']
+                parsed_name = msg.get_filename()
+                if parsed_name:
+                    file_name = os.path.basename(parsed_name)
             return file_name
 
 
